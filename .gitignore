@@ -1,0 +1,7 @@
+node_modules
+dist
+.DS_Store
+*.log
+
+# Documento interno de estrategia (no publicar)
+NOOTUS_IA_Documento_Maestro.md
