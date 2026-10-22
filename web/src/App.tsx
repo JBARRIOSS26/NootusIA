@@ -1,3 +1,4 @@
+import { LangProvider } from './i18n'
 import Header from './components/Header'
 import Hero from './components/Hero'
 import { Services } from './components/Sections'
@@ -8,7 +9,7 @@ import { Contact, Footer } from './components/Conversion'
 
 export default function App() {
   return (
-    <>
+    <LangProvider>
       <Header />
       <main>
         <Hero />
@@ -35,6 +36,6 @@ export default function App() {
         <Contact />
       </main>
       <Footer />
-    </>
+    </LangProvider>
   )
 }
