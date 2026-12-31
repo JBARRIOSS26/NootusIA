@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import { Phone, MessageCircle, CheckCheck, Mic, Radio, PhoneCall, Globe, Play, Pause, ShieldCheck, Ear, DatabaseZap, UserCheck,
-  CalendarCheck, Armchair, UtensilsCrossed, Crown, Hand, BarChart3, PhoneMissed, FileSpreadsheet, MessageSquareWarning, UserX, Zap, BellRing, LayoutDashboard, X, Check } from 'lucide-react'
+  CalendarCheck, Armchair, UtensilsCrossed, Crown, Hand, BarChart3, PhoneMissed, FileSpreadsheet, MessageSquareWarning, UserX, Zap, BellRing, LayoutDashboard, X, Check,
+  Camera, CalendarX2, Star, Coins, ScrollText, Sparkles } from 'lucide-react'
 import { SectionHead, fade } from './Sections'
 import { useLang } from '../i18n'
 
@@ -172,7 +173,7 @@ export function SiraProblem() {
   ] as const
 
   return (
-    <div className="mt-28">
+    <div id="sira-reto" className="mt-28 scroll-mt-28">
       <SectionHead gold eyebrow={t('El reto operativo', 'The operational challenge')} title={t('Del caos de sala a la era SIRA', 'From floor chaos to the SIRA era')} />
       <div className="grid md:grid-cols-2 gap-6">
         <motion.div {...fade} className="glass p-7 !border-red-500/20">
@@ -212,13 +213,13 @@ export function SiraAgent() {
     },
   ]
   const steps = [
-    [Ear, t('Comprende la solicitud', 'Natural intent extraction'), t('Personas, hora, zona y alergias.', 'Guests, timeslot, seating zone, and dietary notes.')],
-    [DatabaseZap, t('Valida contra datos reales', 'Live availability validation'), t('Disponibilidad autorizada por tu restaurante.', 'Deterministic check against authorized floor tables.')],
-    [UserCheck, t('Confirma o deriva', 'Book or human handoff'), t('Solo confirma lo que el sistema aceptó; lo demás pasa a tu equipo.', 'Guaranteed zero-hallucination confirmations; edge cases escalate.')],
+    [Ear, t('Comprende la solicitud', 'Natural intent extraction'), t('Personas, hora, preferencias de área, alergias y eventos especiales.', 'Guests, timeslot, seating area preferences, dietary notes, and private events.')],
+    [DatabaseZap, t('Valida contra tu operación real', 'Live operational validation'), t('Mesas disponibles, atributos y fotos de áreas, menú vigente y políticas editables.', 'Live table inventory, area attributes & photos, active menu, and editable policies.')],
+    [UserCheck, t('Confirma, recupera o deriva', 'Confirm, recover, or escalate'), t('Solo confirma lo aprobado, envía recordatorios para recuperar reservas pendientes y deriva casos complejos a tu equipo.', 'Zero-hallucination confirmations, automated recovery reminders, and instant handoff to staff.')],
   ] as const
 
   return (
-    <div id="sira-agente" className="mt-28">
+    <div id="sira-agente" className="mt-28 scroll-mt-28">
       <SectionHead
         gold
         eyebrow={t('Agente omnicanal', 'Omnichannel agent')}
@@ -256,49 +257,217 @@ export function SiraAgent() {
   )
 }
 
+type PanelCat = 'all' | 'floor' | 'ops' | 'growth'
+
 export function SiraPanel() {
   const { t } = useLang()
+  const [cat, setCat] = useState<PanelCat>('all')
+
+  const tabs: { id: PanelCat; label: string }[] = [
+    { id: 'all', label: t('Todas las funciones', 'All features') },
+    { id: 'floor', label: t('Sala y Reservas', 'Floor & Bookings') },
+    { id: 'ops', label: t('Menú y Operación', 'Menu & Operations') },
+    { id: 'growth', label: t('Métricas y Extras', 'Metrics & Add-ons') },
+  ]
+
   const items = [
-    [CalendarCheck, t('Gestión de reservas', 'Live booking management'), t('Vista de calendario con estados en vivo.', 'Real-time schedule with arrival status and table sync.'), 'md:col-span-2'],
-    [Armchair, t('Control de aforo y zonas', 'Floor & zone controls'), t('Bloquea terrazas o salones privados con un clic.', 'Lock private rooms or outdoor terraces with a single click.'), ''],
-    [UtensilsCrossed, t('Menú dinámico', 'Dynamic menu sync'), t('Si un platillo se agota, se marca y el agente deja de ofrecerlo.', 'Mark 86’d items so the AI stops recommending them instantly.'), ''],
-    [Crown, t('Clientes frecuentes', 'Guest VIP profiles'), t('Historial, notas especiales y alergias por comensal.', 'Past visits, anniversary notes, and recurring preferences.'), ''],
-    [Hand, t('Control humano en un clic', '1-Click human takeover'), t('Supervisa e interviene en cualquier conversación.', 'Monitor active chats or phone calls and step in anytime.'), ''],
-    [BarChart3, t('Analítica por canal', 'Acquisition analytics'), t('De dónde llegan tus comensales y cómo se comporta la demanda.', 'Understand booking channels and table turn rates over time.'), 'md:col-span-3 lg:col-span-1'],
-  ] as const
+    {
+      cat: 'floor' as const,
+      I: Armchair,
+      title: t('Plano interactivo y unión de mesas', 'Interactive floorplan & table merging'),
+      d: t(
+        'Arrastra mesas con ajuste a cuadrícula, zoom y unión o separación de mesas en tiempo real, sin recargar la página.',
+        'Drag-and-drop floorplan with grid snap, zoom, and instant table merge/unmerge with zero page reloads.'
+      ),
+      tags: [t('Cuadrícula + Zoom', 'Grid + Zoom'), t('Unión en vivo', 'Live merge')],
+      span: 'md:col-span-2',
+    },
+    {
+      cat: 'floor' as const,
+      I: Camera,
+      title: t('Áreas con atributos y fotos', 'Areas with attributes & photo gallery'),
+      d: t(
+        'Clasifica zonas (terraza, accesible, pet friendly, clima o etiquetas libres) y sube hasta 8 fotos por área que el agente consulta para describir el espacio.',
+        'Tag seating zones (terrace, accessible, pet friendly, climate, or custom tags) and upload up to 8 photos per area that the AI uses to describe spaces.'
+      ),
+      tags: [t('Etiquetas libres', 'Custom tags'), t('Hasta 8 fotos/área', 'Up to 8 photos/area')],
+      span: '',
+    },
+    {
+      cat: 'floor' as const,
+      I: CalendarX2,
+      title: t('Reservas y cancelación con motivo', 'Bookings & reasoned cancellations'),
+      d: t(
+        'Control en vivo de llegadas y cancelación individual o masiva (ej. cierre de emergencia por fecha u horario) con registro de motivo y aviso por WhatsApp o correo.',
+        'Live arrival tracking plus single or bulk cancellations (e.g., emergency closures by date/time) with reason logs and quick WhatsApp/email notices.'
+      ),
+      tags: [t('Única y masiva', 'Single & bulk'), t('Avisos rápidos', 'Quick notices')],
+      span: '',
+    },
+    {
+      cat: 'ops' as const,
+      I: UtensilsCrossed,
+      title: t('Menú dinámico, carta QR y reglas', 'Dynamic menu, QR card & food rules'),
+      d: t(
+        'Agrega platillos con fotos, alérgenos y reglas de alimentos editables. Si un platillo se agota, se oculta al instante en tu carta QR pública y el agente deja de ofrecerlo.',
+        'Add dishes with photos, allergens, and editable dietary rules. Mark items sold out to update your public QR menu and AI responses immediately.'
+      ),
+      tags: [t('Carta pública QR', 'Public QR menu'), t('Alérgenos', 'Allergens')],
+      span: 'md:col-span-2',
+    },
+    {
+      cat: 'ops' as const,
+      I: ScrollText,
+      title: t('Políticas, horarios y eventos', 'Policies, hours & private events'),
+      d: t(
+        'Edita horarios, tolerancias, reglas de servicio y gestiona cotizaciones de eventos grandes desde el panel; el agente adopta los cambios al momento.',
+        'Edit business hours, grace periods, house policies, and private event inquiries right from the console—the AI adapts immediately.'
+      ),
+      tags: [t('Sin tocar código', 'No-code updates')],
+      span: '',
+    },
+    {
+      cat: 'ops' as const,
+      I: Hand,
+      title: t('Control humano y roles de equipo', '1-Click takeover & team roles'),
+      d: t(
+        'Supervisa cualquier conversación en vivo, interviene con un clic y asigna permisos por rol para anfitriones, gerencia y administración.',
+        'Monitor active chats, step in with one click, and assign granular role permissions for hosts, managers, and admins.'
+      ),
+      tags: [t('Permisos por rol', 'Role-based access')],
+      span: '',
+    },
+    {
+      cat: 'growth' as const,
+      I: BarChart3,
+      title: t('Métricas en vivo y reservas recuperadas', 'Live metrics & recovered bookings'),
+      d: t(
+        'Dashboard con filtros, ocupación actual, total de reservas del día transcurrido, reservas fuera de horario y conteo de reservas recuperadas por recordatorios.',
+        'Filtered executive dashboard showing live occupancy, same-day booking progress, after-hours bookings, and bookings recovered via automated reminders.'
+      ),
+      tags: [t('Fuera de horario', 'After-hours'), t('Recuperadas', 'Recovered')],
+      span: '',
+    },
+    {
+      cat: 'growth' as const,
+      I: Star,
+      title: t('Calificaciones QR y protección de reputación', 'QR ratings & reputation shield'),
+      d: t(
+        'Genera tarjetas QR imprimibles en mesa y envía encuestas por correo sin pagar plantillas 24h de WhatsApp. Reseñas de 4–5★ invitan a Google Maps; 1–3★ van a tu buzón privado.',
+        'Generate printable table QR cards and send email surveys with zero WhatsApp 24h template fees. 4–5★ reviews invite Google Maps; 1–3★ route privately to management.'
+      ),
+      badge: t('Función Extra', 'Add-on'),
+      tags: [t('QR gratuito en mesa', 'Free table QR'), t('Filtro 1–3★ interno', 'Private 1–3★ inbox')],
+      span: 'md:col-span-2',
+    },
+    {
+      cat: 'growth' as const,
+      I: Crown,
+      title: t('CRM de clientes frecuentes y VIP', 'Frequent & VIP guest CRM'),
+      d: t(
+        'Historial de visitas, alergias registradas, preferencias de mesa y notas especiales por comensal para ofrecer una experiencia personalizada.',
+        'Visit history, recorded allergies, preferred seating, and special notes per guest to deliver memorable hospitality.'
+      ),
+      tags: [t('Historial y alergias', 'History & allergies')],
+      span: '',
+    },
+    {
+      cat: 'growth' as const,
+      I: Coins,
+      title: t('Sistema de créditos y funciones modulares', 'Credits & modular add-ons'),
+      d: t(
+        'Desbloquea funciones extra a demanda con tus créditos conforme crece tu operación, con saldo en vivo e historial transparente de movimientos.',
+        'Unlock extra capabilities on demand using credits as your restaurant grows, with live balance tracking and a transparent ledger.'
+      ),
+      badge: t('Escalable', 'Modular'),
+      tags: [t('Pago por uso', 'Pay as you grow')],
+      span: 'md:col-span-2',
+    },
+    {
+      cat: 'floor' as const,
+      I: CalendarCheck,
+      title: t('Confirmaciones y recordatorios automáticos', 'Automated confirmations & reminders'),
+      d: t(
+        'Reduce ausencias (no-shows) con recordatorios programados y seguimientos automáticos para completar reservaciones que quedaron pendientes.',
+        'Cut down no-shows with scheduled reminders and automated follow-ups that rescue incomplete booking requests.'
+      ),
+      tags: [t('Menos no-shows', 'Fewer no-shows')],
+      span: '',
+    },
+  ]
+
+  const visible = cat === 'all' ? items : items.filter((item) => item.cat === cat)
 
   return (
-    <div id="sira-panel" className="mt-28">
+    <div id="sira-panel" className="mt-28 scroll-mt-28">
       <SectionHead
         gold
-        eyebrow={t('Panel administrativo', 'Administrative console')}
-        title={t('Tu equipo con control total de la sala', 'Complete operational control for your floor team')}
+        eyebrow={t('Panel administrativo y módulos', 'Administrative console & modules')}
+        title={t('Todo lo que SIRA hace por tu restaurante', 'Everything SIRA does for your restaurant')}
         sub={t(
-          'Gerencia y anfitriones ven cada reserva aparecer en el plano en cuanto se registra.',
-          'Maîtres and floor managers watch every booking populate their floorplan in real time.'
+          'Desde el plano de mesas con fotos y carta QR hasta cancelaciones masivas, métricas de recuperación y protección de reseñas.',
+          'From interactive floorplans with area photos and QR menus to bulk cancellations, recovery metrics, and review protection.'
         )}
       />
-      <div className="grid md:grid-cols-3 gap-5">
-        {items.map(([I, title, d, span], i) => (
-          <motion.article key={title} {...fade} transition={{ delay: i * 0.07, duration: 0.5 }} className={`glass p-6 group hover:border-gold/40 transition ${span}`}>
-            <I size={24} className="text-gold group-hover:scale-110 transition" />
-            <h3 className="mt-4 font-bold text-white">{title}</h3>
-            <p className="mt-2 text-sm">{d}</p>
-            {i === 0 && (
-              <div className="mt-5 flex gap-2 flex-wrap text-[11px]">
-                {[
-                  [t('20:00 · 4 pers.', '8:00pm · 4 pax'), 'text-emerald-live border-emerald-live/40'],
-                  [t('20:30 · 6 pers.', '8:30pm · 6 pax'), 'text-gold border-gold/40'],
-                  [t('21:15 · 2 pers.', '9:15pm · 2 pax'), 'text-zinc-400 border-white/15'],
-                  [t('22:00 · 8 pers.', '10:00pm · 8 pax'), 'text-emerald-live border-emerald-live/40'],
-                ].map(([x, c]) => (
-                  <span key={x} className={`rounded-full border px-3 py-1 ${c}`}>{x}</span>
-                ))}
-              </div>
-            )}
-          </motion.article>
-        ))}
+
+      {/* Filtros por categoría */}
+      <div className="mb-8 flex flex-wrap items-center justify-center gap-2">
+        {tabs.map((tab) => {
+          const active = cat === tab.id
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setCat(tab.id)}
+              className={`rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition border ${
+                active
+                  ? 'border-gold bg-gold text-obsidian shadow-[0_0_24px_-6px_rgba(229,195,132,0.55)]'
+                  : 'border-white/15 bg-zinc-950/70 text-silver-soft hover:border-gold/40 hover:text-white'
+              }`}
+            >
+              {tab.label}
+            </button>
+          )
+        })}
       </div>
+
+      <motion.div layout className="grid md:grid-cols-3 gap-5">
+        <AnimatePresence mode="popLayout">
+          {visible.map(({ I, title, d, span, badge, tags }, i) => (
+            <motion.article
+              layout
+              key={title}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ delay: i * 0.03, duration: 0.35 }}
+              className={`glass p-6 group hover:border-gold/40 transition flex flex-col ${cat === 'all' ? span : ''}`}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="h-11 w-11 rounded-xl bg-gold/10 border border-gold/25 grid place-items-center text-gold group-hover:scale-105 transition">
+                  <I size={21} />
+                </div>
+                {badge && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-gold/40 bg-gold/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-gold">
+                    <Sparkles size={10} /> {badge}
+                  </span>
+                )}
+              </div>
+              <h3 className="mt-4 font-bold text-white text-base">{title}</h3>
+              <p className="mt-2 text-sm text-silver-soft leading-relaxed">{d}</p>
+              {tags && tags.length > 0 && (
+                <div className="mt-auto pt-4 flex flex-wrap gap-2">
+                  {tags.map((tag) => (
+                    <span key={tag} className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] text-zinc-300">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </motion.article>
+          ))}
+        </AnimatePresence>
+      </motion.div>
     </div>
   )
 }

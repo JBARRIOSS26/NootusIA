@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { CheckCircle2, Mail, MapPin, MessageCircle } from 'lucide-react'
 import { Logo } from './Header'
 import { useLang } from '../i18n'
+import { useView } from '../view'
 
 export function Contact() {
   const { t } = useLang()
+  const { view } = useView()
   const interests = [
     { id: 'auto', label: t('Automatización de procesos', 'Process automation') },
     { id: 'wa', label: t('Agente de WhatsApp', 'WhatsApp AI agent') },
@@ -16,7 +18,7 @@ export function Contact() {
     { id: 'custom', label: t('Solución a medida', 'Custom solution') },
   ]
 
-  const [v, setV] = useState({ name: '', company: '', phone: '', email: '', interest: '', msg: '' })
+  const [v, setV] = useState({ name: '', company: '', phone: '', email: '', interest: view === 'sira' ? 'sira' : '', msg: '' })
   const [err, setErr] = useState<Record<string, string>>({})
   const [done, setDone] = useState(false)
 
@@ -47,19 +49,30 @@ export function Contact() {
     </div>
   )
 
-  const isSira = v.interest === 'sira'
+  const isSira = v.interest === 'sira' || view === 'sira'
 
   return (
-    <section id="contacto" className="mx-auto max-w-7xl px-4 sm:px-6 py-24">
+    <section id="contacto" className="mx-auto max-w-7xl px-4 sm:px-6 py-24 scroll-mt-24">
       <div className="grid lg:grid-cols-[1fr_1.3fr] gap-10 items-start">
         <div>
-          <div className="eyebrow">{t('Contacto', 'Contact')}</div>
-          <h2 className="h2 mt-3">{t('Empecemos por entender tu operación', 'Let’s start by diagnosing your workflow')}</h2>
+          <div className={view === 'sira' ? 'eyebrow-gold' : 'eyebrow'}>
+            {view === 'sira' ? t('Contacto · SIRA', 'Contact · SIRA') : t('Contacto', 'Contact')}
+          </div>
+          <h2 className="h2 mt-3">
+            {view === 'sira'
+              ? t('Lleva SIRA a tu restaurante', 'Bring SIRA to your restaurant')
+              : t('Empecemos por entender tu operación', 'Let’s start by diagnosing your workflow')}
+          </h2>
           <p className="mt-5">
-            {t(
-              'Cuéntanos qué proceso quieres mejorar. Agendamos un diagnóstico para identificar el problema, evaluar su viabilidad y proponerte un alcance claro.',
-              'Tell us what process you wish to optimize. We schedule a technical discovery call to identify bottlenecks, evaluate feasibility, and scope a clear deliverable.'
-            )}
+            {view === 'sira'
+              ? t(
+                  'Agenda una demostración en vivo de SIRA adaptada a tu operación: reservas por WhatsApp y voz, mapa de mesas y menú sincronizado.',
+                  'Schedule a live SIRA walkthrough tailored to your floor: WhatsApp & voice bookings, live table map, and synced menu.'
+                )
+              : t(
+                  'Cuéntanos qué proceso quieres mejorar. Agendamos un diagnóstico para identificar el problema, evaluar su viabilidad y proponerte un alcance claro.',
+                  'Tell us what process you wish to optimize. We schedule a technical discovery call to identify bottlenecks, evaluate feasibility, and scope a clear deliverable.'
+                )}
           </p>
           <ul className="mt-8 space-y-4 text-sm">
             <li className="flex gap-3">
@@ -147,6 +160,7 @@ export function Contact() {
 
 export function Footer() {
   const { t } = useLang()
+  const { view, switchView } = useView()
   const cols: [string, [string, string][]][] = [
     [
       t('Servicios', 'Services'),
@@ -168,6 +182,14 @@ export function Footer() {
     ],
   ]
 
+  const handleNootusLink = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (href === '#contacto') return
+    if (view !== 'nootus') {
+      e.preventDefault()
+      switchView('nootus', href)
+    }
+  }
+
   return (
     <footer className="border-t border-white/10 bg-carbon/80 mt-10">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 py-14 grid md:grid-cols-2 lg:grid-cols-4 gap-10">
@@ -186,7 +208,7 @@ export function Footer() {
             <ul className="space-y-2.5 text-sm">
               {ls.map(([label, href]) => (
                 <li key={label}>
-                  <a href={href} className="hover:text-white transition">
+                  <a href={href} onClick={(e) => handleNootusLink(e, href)} className="hover:text-white transition">
                     {label}
                   </a>
                 </li>
@@ -196,12 +218,16 @@ export function Footer() {
         ))}
         <div>
           <h3 className="text-white font-semibold mb-4">{t('Productos', 'Products')}</h3>
-          <a href="#sira" className="block rounded-2xl border border-gold/25 bg-black p-4 hover:border-gold/50 transition group">
+          <button
+            type="button"
+            onClick={() => switchView('sira')}
+            className="w-full block rounded-2xl border border-gold/25 bg-black p-4 hover:border-gold/50 transition group"
+          >
             <img src="/brand/sira-logo.png" alt="SIRA by NOOTUS IA" className="w-24 mx-auto group-hover:scale-105 transition" />
             <div className="mt-3 text-center text-xs text-silver-dim">
               {t('Solución de NOOTUS IA para restauración', 'NOOTUS IA hospitality solution')}
             </div>
-          </a>
+          </button>
         </div>
       </div>
       <div className="border-t border-white/5 py-5 px-4 text-center text-xs text-silver-dim">

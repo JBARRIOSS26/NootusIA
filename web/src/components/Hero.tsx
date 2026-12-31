@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { MessageCircle, PhoneCall, Plug, Workflow, BarChart3, Lightbulb, MapPin, Search, Users, LineChart, ShieldCheck } from 'lucide-react'
 import { useLang } from '../i18n'
+import { useView } from '../view'
 
 function Orbit() {
   const { t } = useLang()
@@ -47,6 +48,7 @@ function Orbit() {
 
 export default function Hero() {
   const { t } = useLang()
+  const { switchView } = useView()
   const pillars = [
     [Search, t('Diagnóstico primero', 'Discovery first'), t('Entendemos el proceso antes de elegir la herramienta.', 'Understanding the process before choosing the tool.')],
     [Users, t('Personas en el ciclo', 'Human-in-the-loop'), t('Derivación humana cuando el caso lo requiere.', 'Human handoff whenever the context demands it.')],
@@ -75,8 +77,17 @@ export default function Hero() {
             <a id="hero-contact" href="#contacto" className="btn-primary">{t('Agendar diagnóstico', 'Book a discovery call')}</a>
             <a id="hero-services" href="#servicios" className="btn-ghost">{t('Ver servicios', 'Explore services')}</a>
           </motion.div>
-          <motion.a initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} href="#sira"
-            className="mt-10 inline-flex items-center gap-4 rounded-2xl border border-gold/25 bg-gradient-to-r from-gold/10 to-transparent pl-2 pr-5 py-2 hover:border-gold/50 transition group">
+          <motion.a
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.5 }}
+            href="#sira"
+            onClick={(e) => {
+              e.preventDefault()
+              switchView('sira')
+            }}
+            className="mt-10 inline-flex items-center gap-4 rounded-2xl border border-gold/25 bg-gradient-to-r from-gold/10 to-transparent pl-2 pr-5 py-2 hover:border-gold/50 transition group"
+          >
             <span className="h-12 w-12 rounded-xl bg-black grid place-items-center border border-gold/30"><img src="/brand/sira-mark.png" alt="" className="h-7" /></span>
             <span className="text-left">
               <span className="block text-[10px] uppercase tracking-[0.2em] text-gold">{t('Nuestro primer producto', 'Our flagship product')}</span>

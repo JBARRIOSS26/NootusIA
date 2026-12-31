@@ -157,7 +157,7 @@ export function Roi() {
   const total = lost * ticket * pax * 4
 
   return (
-    <div className="mt-28">
+    <div id="sira-roi" className="mt-28 scroll-mt-28">
       <SectionHead
         gold
         eyebrow={t('Estimador', 'ROI Calculator')}

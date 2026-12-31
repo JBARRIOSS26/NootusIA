@@ -3,9 +3,11 @@ import { Briefcase, CalendarClock, BookOpen, FileText, PieChart, Boxes, Search, 
   KeyRound, Database, Bot, Siren, Archive, Target, Eye, Compass, HeartHandshake, Scale, Users, Shield, TrendingUp, MapPin } from 'lucide-react'
 import { SectionHead, fade } from './Sections'
 import { useLang } from '../i18n'
+import { useView } from '../view'
 
 export function Upcoming() {
   const { t } = useLang()
+  const { switchView } = useView()
   const items = [
     [Briefcase, t('Asistente comercial y de seguimiento', 'Sales & lead qualification assistant'), t('Captar consultas, calificar oportunidades y apoyar el seguimiento de ventas.', 'Capture inquiries, score inbound leads, and streamline sales pipeline follow-ups.')],
     [CalendarClock, t('Asistente de agenda y atención', 'Appointment & scheduling assistant'), t('Recibir solicitudes de cita, consultar disponibilidad y enviar recordatorios.', 'Handle appointment requests, sync calendars, and automate confirmation sequences.')],
@@ -26,7 +28,15 @@ export function Upcoming() {
         )}
       />
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-        <motion.a {...fade} href="#sira" className="glass p-6 !border-gold/40 bg-gradient-to-br from-gold/10 to-transparent relative overflow-hidden group lg:row-span-2 flex flex-col">
+        <motion.a
+          {...fade}
+          href="#sira"
+          onClick={(e) => {
+            e.preventDefault()
+            switchView('sira')
+          }}
+          className="glass p-6 !border-gold/40 bg-gradient-to-br from-gold/10 to-transparent relative overflow-hidden group lg:row-span-2 flex flex-col"
+        >
           <span className="self-start rounded-full bg-gold text-obsidian text-[10px] font-bold tracking-wider px-2.5 py-1">
             {t('DISPONIBLE PARA PILOTOS', 'AVAILABLE FOR PILOTS')}
           </span>
